@@ -1,0 +1,1 @@
+{"bot_id":"YOUR_BOT_APPLICATION_ID","command_name":"yotsugi","config_dir":"~/.config/yotsugi-bridge","owner_id":"YOUR_DISCORD_USER_ID","state_dir":"~/.local/state/yotsugi-bridge","token_file":"~/.config/yotsugi-bridge/token","voice_command_name":"yotsugi-voice"}

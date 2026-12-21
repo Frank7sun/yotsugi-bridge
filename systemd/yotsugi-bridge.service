@@ -1,0 +1,24 @@
+[Unit]
+Description=Yotsugi Bridge Discord Gateway client
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+# Adjust these paths to where you cloned the repository.
+ExecStart=/opt/yotsugi-bridge/.venv/bin/python /opt/yotsugi-bridge/bin/gateway.py
+WorkingDirectory=/opt/yotsugi-bridge
+# HOME must point at the user that owns ~/.config/yotsugi-bridge/
+Environment=HOME=/home/youruser
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=15
+KillMode=control-group
+MemoryMax=512M
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
