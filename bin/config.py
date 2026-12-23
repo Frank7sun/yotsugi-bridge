@@ -33,6 +33,11 @@ def get(key, env, default=""):
 
 BOT_ID = get("bot_id", "YOTSUGI_BRIDGE_BOT_ID")
 OWNER_ID = get("owner_id", "YOTSUGI_BRIDGE_OWNER_ID")
+# Owner-only by default: non-owner mentions/replies/DMs/slash commands are
+# rejected in-script and never wake the agent. Set owner_only=false (config)
+# or YOTSUGI_BRIDGE_OWNER_ONLY=0 to allow non-owners (rate-limited).
+OWNER_ONLY = get("owner_only", "YOTSUGI_BRIDGE_OWNER_ONLY", "true") \
+    .strip().lower() not in ("0", "false", "no", "off")
 COMMAND_NAME = get("command_name", "YOTSUGI_BRIDGE_COMMAND", "yotsugi")
 VOICE_COMMAND_NAME = get("voice_command_name",
                          "YOTSUGI_BRIDGE_VOICE_COMMAND",

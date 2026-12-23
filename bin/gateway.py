@@ -34,7 +34,7 @@ import websockets
 from websockets.exceptions import ConnectionClosed
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import BOT_ID, OWNER_ID, CONFIG_DIR, TOKEN_FILE, STATE_DIR
+from config import BOT_ID, OWNER_ID, OWNER_ONLY, CONFIG_DIR, TOKEN_FILE, STATE_DIR
 from config import COMMAND_NAME, VOICE_COMMAND_NAME
 QUEUE_DIR = os.path.join(STATE_DIR, "queue")
 INTERACTIONS_DIR = os.path.join(STATE_DIR, "interactions")
@@ -235,6 +235,8 @@ class Gateway:
         author = m.get("author", {})
         if author.get("id") == BOT_ID or author.get("bot"):
             return
+        if OWNER_ONLY and author.get("id") != OWNER_ID:
+            return
         gid = m.get("guild_id")
         is_dm = gid is None
         content = m.get("content", "")
@@ -276,11 +278,18 @@ class Gateway:
         if data.get("name") not in (COMMAND_NAME, VOICE_COMMAND_NAME):
             return
         want_voice = data.get("name") == VOICE_COMMAND_NAME
+        user = (d.get("member") or {}).get("user") or d.get("user") or {}
+        if OWNER_ONLY and user.get("id") != OWNER_ID:
+            await asyncio.to_thread(
+                rest_sync, self.token, "POST",
+                f"/interactions/{d['id']}/{d['token']}/callback",
+                {"type": 4, "data": {"content": "このコマンドはオーナー専用です。",
+                                     "flags": 64}})
+            return
         # Defer first, inside Discord's 3s window.
         status = await asyncio.to_thread(
             rest_sync, self.token, "POST",
             f"/interactions/{d['id']}/{d['token']}/callback", {"type": 5})
-        user = (d.get("member") or {}).get("user") or d.get("user") or {}
         if not rate.allow(user.get("id")):
             await asyncio.to_thread(
                 rest_sync, self.token, "PATCH",

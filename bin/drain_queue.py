@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import STATE_DIR, TOKEN_FILE
+from config import STATE_DIR, TOKEN_FILE, OWNER_ONLY
 QUEUE_DIR = os.path.join(STATE_DIR, "queue")
 ALIVE_FILE = os.path.join(STATE_DIR, "gateway-alive")
 SEEN_FILE = os.path.join(STATE_DIR, "seen.json")
@@ -126,6 +126,8 @@ def main():
     seen = load_seen()
     fresh = []
     for it in items:
+        if OWNER_ONLY and not it.get("is_owner"):
+            continue
         mid = it.get("message_id")
         if mid and mid in seen:
             continue

@@ -10,7 +10,7 @@ import json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from discord_api import call
-from config import BOT_ID, OWNER_ID, STATE_DIR
+from config import BOT_ID, OWNER_ID, OWNER_ONLY, STATE_DIR
 STATE = os.path.join(STATE_DIR, "poll-state.json")
 CACHE_TTL = 600
 GUILD_CHECK_TTL = 60
@@ -109,6 +109,8 @@ def collect(state, cid, gname, cname, is_dm, msgs, items):
     for m in msgs:
         author = m.get("author", {})
         if author.get("id") == BOT_ID or author.get("bot"):
+            continue
+        if OWNER_ONLY and author.get("id") != OWNER_ID:
             continue
         mentioned = any(u.get("id") == BOT_ID for u in m.get("mentions", [])) \
             or f"<@{BOT_ID}>" in m.get("content", "") or f"<@!{BOT_ID}>" in m.get("content", "") \
